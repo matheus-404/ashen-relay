@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Ashen%20Relay%22%2C%22short_name%22%3A%22AshenRelay%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%230b0d17%22%2C%22theme_color%22%3A%22%2300e5ff%22%7D">
+<title>ASHEN RELAY</title>
+<style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+<canvas id="gpu-canvas"></canvas>
+
+<div id="rotate-overlay" aria-hidden="true">
+  <div class="rot-icon">&#8635;</div>
+  <div class="rot-text">ROTATE YOUR DEVICE</div>
+</div>
+
+<div id="disconnect-banner" class="top-banner hidden">CONTROLLER DISCONNECTED</div>
+
+<div id="unsupported-screen" class="overlay hidden">
+  <div class="panel">
+    <div class="logo-sub">ARCHON INSTALLATION // 04-ASHEN</div>
+    <h1>UNSUPPORTED BROWSER</h1>
+    <p id="unsupported-msg">WebGPU is required to run Ashen Relay. Please use a recent version of Firefox, Chrome, Edge, or Safari (18+) with hardware acceleration and WebGPU enabled.</p>
+  </div>
+</div>
+
+<div id="loading-screen" class="overlay">
+  <div class="title-center">
+    <div class="ring-emblem"></div>
+    <h1 class="game-logo">ASHEN RELAY</h1>
+    <div class="logo-sub" id="load-status">PRE-WARMING WEBGPU PIPELINES...</div>
+    <div id="title-actions" class="hidden">
+      <button id="btn-play" class="btn-cyan">PLAY</button>
+      <button id="btn-title-settings" class="btn-outline btn-tall">SETTINGS</button>
+    </div>
+  </div>
+  <div class="progress-track"><div id="load-bar" class="progress-fill"></div></div>
+</div>
+
+<div id="pause-screen" class="overlay blur-overlay hidden">
+  <div class="pause-menu">
+    <div class="pause-hint" id="pause-resume-hint">CLICK TO RESUME</div>
+    <div class="pause-title">PAUSED</div>
+    <button id="btn-resume" class="pause-item">RESUME</button>
+    <button id="btn-pause-controls" class="pause-item">CONTROLS</button>
+    <button id="btn-pause-settings" class="pause-item">SETTINGS</button>
+    <button id="btn-pause-stats" class="pause-item">STATS</button>
+    <button id="btn-pause-quit" class="pause-item">QUIT</button>
+  </div>
+</div>
+
+<div id="stats-overlay" class="stats-modal hidden">
+  <div class="stats-card">
+    <div class="stats-hdr">RUN TELEMETRY // ASHEN RELAY</div>
+    <div id="stats-body" class="stats-grid"></div>
+    <button id="btn-close-stats" class="btn-outline hidden">BACK</button>
+  </div>
+</div>
+
+<div id="settings-modal" class="overlay blur-overlay hidden">
+  <div class="settings-panel">
+    <div class="settings-sidebar" id="settings-tabs"></div>
+    <div class="settings-main">
+      <div class="settings-topbar">
+        <span class="settings-heading">SETTINGS</span>
+        <button id="btn-close-settings" class="btn-outline">CLOSE</button>
+      </div>
+      <div class="settings-scroll" id="settings-content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="touch-editor" class="overlay hidden">
+  <div id="touch-editor-stage" class="touch-stage"></div>
+  <div class="touch-editor-bar">
+    <span>DRAG BUTTONS TO REPOSITION &bull; WHEEL / +/- TO RESIZE</span>
+    <div style="display:flex;gap:10px">
+      <button id="btn-touch-size-dn" class="btn-outline">- SIZE</button>
+      <button id="btn-touch-size-up" class="btn-outline">+ SIZE</button>
+      <button id="btn-touch-reset" class="btn-outline">RESET</button>
+      <button id="btn-touch-done" class="btn-cyan" style="min-width:110px;height:40px;font-size:13px">DONE</button>
+    </div>
+  </div>
+</div>
+
+<div id="checkpoint-screen" class="overlay cp-overlay hidden">
+  <div class="cp-box">
+    <h1 id="cp-title" class="cp-heading">ROUND 05 COMPLETE</h1>
+    <div class="cp-chips">
+      <div class="cp-chip"><span>TIME SURVIVED</span><strong id="cp-time">25:00</strong></div>
+      <div class="cp-chip"><span>KILLS THIS BLOCK</span><strong id="cp-kills">0</strong></div>
+      <div class="cp-chip"><span>ACCURACY</span><strong id="cp-acc">0%</strong></div>
+    </div>
+    <div class="cp-buttons">
+      <button id="btn-cp-continue" class="cp-btn-cont focused">CONTINUE</button>
+      <button id="btn-cp-finish" class="cp-btn-fin">FINISH</button>
+    </div>
+    <div id="cp-confirm-row" class="cp-confirm hidden">
+      <span>FINISH THIS RUN?</span>
+      <button id="btn-cp-yes" class="btn-cyan" style="min-width:96px;height:38px;font-size:12px">YES</button>
+      <button id="btn-cp-no" class="btn-outline">NO</button>
+    </div>
+    <div id="cp-next-note" class="cp-note">Next: Round 06. Difficulty increases.</div>
+  </div>
+</div>
+
+<div id="summary-screen" class="overlay hidden">
+  <div class="wrapped-shell">
+    <div class="wrapped-card">
+      <div class="wrapped-ring-arc"></div>
+      <div id="wrapped-card-body" class="wrapped-body"></div>
+      <div class="wrapped-nav">
+        <button id="btn-card-prev" class="btn-outline">&larr; PREV</button>
+        <div id="wrapped-dots" class="wc-dots"></div>
+        <button id="btn-card-next" class="btn-outline">NEXT &rarr;</button>
+      </div>
+    </div>
+    <div class="wrapped-actions">
+      <input id="wrapped-name-input" class="wrapped-name" type="text" maxlength="16" placeholder="OPTIONAL CALLSIGN (16 CHAR)">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button id="btn-share-dl" class="btn-cyan" style="min-width:190px;height:46px;font-size:13px">DOWNLOAD PNG</button>
+        <button id="btn-share-copy" class="btn-outline" style="height:46px">COPY IMAGE</button>
+        <button id="btn-summary-done" class="btn-outline" style="height:46px">TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bench-overlay" class="overlay hidden">
+  <div class="bench-panel">
+    <div class="bench-header">
+      <h2>ASHEN RELAY // BENCHMARK REPORT</h2>
+      <div>
+        <button id="btn-copy-bench" class="btn-outline">COPY JSON</button>
+        <button id="btn-close-bench" class="btn-outline">CLOSE</button>
+      </div>
+    </div>
+    <pre id="bench-json"></pre>
+  </div>
+</div>
+
+<script>/*__INLINE_JS__*/</script>
+</body>
+</html>

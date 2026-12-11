@@ -1,0 +1,84 @@
+{
+  "milestone": "M1",
+  "timestamp": "2026-12-10T19:37:06.256Z",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "adapter": "nvidia lovelace",
+  "timingMethod": "cpu-frame-timing-fallback (>=3000 frames; browser zeroed timestamp-query ticks for privacy) + onSubmittedWorkDone saturated GPU probe",
+  "visualTechniques": {
+    "antiAliasing": "16-phase Halton(2,3) Temporal Anti-Aliasing (TAA) with tone-compressed YCoCg 3x3 variance clipping, exact per-instance motion vectors, fwidth analytical procedural band-limiting, and CAS sharpening",
+    "shadows": "2-Cascade Directional Cascaded Shadow Maps (2048x2048x2 depth32float) with bounding-sphere texel-snapped stabilization, slope-scaled normal offset, and 12-tap Vogel-disk PCF + cascade cross-fade",
+    "skyAtmosphere": "Early-Z dusk Rayleigh/Mie analytical sky (#1B1F3B zenith indigo to #D9622B western horizon, 12-deg sun disc + 2 stars), ray-cylinder Ring Megastructure (eastern horizon to zenith, 1:1 continents, ocean glint, cloud swirls, metallic rim), and knee-height wind-drifting dust haze",
+    "tonemapping": "Dusk-calibrated ACES Filmic tonemapping with 1.5-LSB Interleaved Gradient Noise sRGB dithering (zero sky gradient banding)",
+    "bloom": "4-Mip HDR Dual-Filter Bloom with 13-tap Karis anti-firefly soft-knee downsample and 9-tap tent upsample",
+    "water": "Depth-reconstructed murky teal Beers-law absorption (0.4m ankle-deep West Basin & -24.85m North Ravine trickle), fwidth-attenuated multi-octave organic normal ripples, shoreline foam, and Fresnel sky+Ring reflection"
+  },
+  "gpuPassBudgetsMs": {
+    "shadowCSM": 0.65,
+    "opaqueWorldEntities": 1.45,
+    "skyWaterParticles": 0.65,
+    "hdrBloom": 0.4,
+    "taaTonemapHud": 0.65,
+    "total": 3.8
+  },
+  "heapMB": {
+    "start": 36.53,
+    "end": 10.18,
+    "delta": -26.35
+  },
+  "uncappedGpuStressProbe1080p": {
+    "batches": 15,
+    "framesPerBatch": 10,
+    "totalFrames": 150,
+    "avgMs": 0.974,
+    "p50Ms": 0.97,
+    "p99Ms": 1.14,
+    "maxMs": 1.14
+  },
+  "flythrough60s": {
+    "framesMeasured": 15524,
+    "gpuSamplesResolved": 0,
+    "cpuExecutionMs": {
+      "count": 15524,
+      "avg": 0.0726,
+      "p50": 0.1,
+      "p95": 0.2,
+      "p99": 0.2,
+      "max": 0.7
+    },
+    "frameIntervalMs": {
+      "count": 15524,
+      "avg": 3.8554,
+      "p50": 3.8,
+      "p95": 3.9,
+      "p99": 4,
+      "max": 15.3
+    },
+    "gpuTotalMs": null,
+    "gpuPerPassMs": null
+  },
+  "stressRound10_56Enemies": {
+    "framesMeasured": 4631,
+    "gpuSamplesResolved": 0,
+    "cpuExecutionMs": {
+      "count": 4631,
+      "avg": 0.0779,
+      "p50": 0.1,
+      "p95": 0.2,
+      "p99": 0.2,
+      "max": 0.2
+    },
+    "frameIntervalMs": {
+      "count": 4631,
+      "avg": 3.8543,
+      "p50": 3.8,
+      "p95": 3.9,
+      "p99": 4,
+      "max": 11.6
+    },
+    "gpuTotalMs": null,
+    "gpuPerPassMs": null
+  }
+}

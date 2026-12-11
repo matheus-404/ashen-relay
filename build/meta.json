@@ -1,0 +1,461 @@
+{
+  "inputs": {
+    "build/stage_src/constants.js": {
+      "bytes": 6758,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/math.js": {
+      "bytes": 8433,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/world_gen.js": {
+      "bytes": 44400,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/constants_ext.js": {
+      "bytes": 311,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/models_gen.js": {
+      "bytes": 40339,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/entities_gen.js": {
+      "bytes": 51607,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        },
+        {
+          "path": "build/stage_src/world_gen.js",
+          "kind": "import-statement",
+          "original": "./world_gen.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        },
+        {
+          "path": "build/stage_src/models_gen.js",
+          "kind": "import-statement",
+          "original": "./models_gen.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/shaders/common.wgsl": {
+      "bytes": 5796,
+      "imports": []
+    },
+    "build/stage_src/shaders/world_entities.wgsl": {
+      "bytes": 12072,
+      "imports": []
+    },
+    "build/stage_src/shaders/sky_water_fx.wgsl": {
+      "bytes": 10454,
+      "imports": []
+    },
+    "build/stage_src/shaders/post_hud.wgsl": {
+      "bytes": 7697,
+      "imports": []
+    },
+    "build/stage_src/glyph_atlas.js": {
+      "bytes": 8991,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/renderer.js": {
+      "bytes": 44110,
+      "imports": [
+        {
+          "path": "build/stage_src/shaders/common.wgsl",
+          "kind": "import-statement",
+          "original": "./shaders/common.wgsl"
+        },
+        {
+          "path": "build/stage_src/shaders/world_entities.wgsl",
+          "kind": "import-statement",
+          "original": "./shaders/world_entities.wgsl"
+        },
+        {
+          "path": "build/stage_src/shaders/sky_water_fx.wgsl",
+          "kind": "import-statement",
+          "original": "./shaders/sky_water_fx.wgsl"
+        },
+        {
+          "path": "build/stage_src/shaders/post_hud.wgsl",
+          "kind": "import-statement",
+          "original": "./shaders/post_hud.wgsl"
+        },
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        },
+        {
+          "path": "build/stage_src/entities_gen.js",
+          "kind": "import-statement",
+          "original": "./entities_gen.js"
+        },
+        {
+          "path": "build/stage_src/glyph_atlas.js",
+          "kind": "import-statement",
+          "original": "./glyph_atlas.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/bench.js": {
+      "bytes": 13271,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/settings.js": {
+      "bytes": 9514,
+      "imports": [],
+      "format": "esm"
+    },
+    "build/stage_src/settings_ui.js": {
+      "bytes": 22750,
+      "imports": [
+        {
+          "path": "build/stage_src/settings.js",
+          "kind": "import-statement",
+          "original": "./settings.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/input.js": {
+      "bytes": 33791,
+      "imports": [
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        },
+        {
+          "path": "build/stage_src/settings.js",
+          "kind": "import-statement",
+          "original": "./settings.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/collision.js": {
+      "bytes": 19400,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        },
+        {
+          "path": "build/stage_src/world_gen.js",
+          "kind": "import-statement",
+          "original": "./world_gen.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/player.js": {
+      "bytes": 8938,
+      "imports": [
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/weapons.js": {
+      "bytes": 33168,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/hud.js": {
+      "bytes": 17540,
+      "imports": [
+        {
+          "path": "build/stage_src/weapons.js",
+          "kind": "import-statement",
+          "original": "./weapons.js"
+        },
+        {
+          "path": "build/stage_src/constants_ext.js",
+          "kind": "import-statement",
+          "original": "./constants_ext.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/rounds.js": {
+      "bytes": 13671,
+      "imports": [
+        {
+          "path": "build/stage_src/world_gen.js",
+          "kind": "import-statement",
+          "original": "./world_gen.js"
+        },
+        {
+          "path": "build/stage_src/math.js",
+          "kind": "import-statement",
+          "original": "./math.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/summary.js": {
+      "bytes": 16568,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/weapons.js",
+          "kind": "import-statement",
+          "original": "./weapons.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/bot.js": {
+      "bytes": 7960,
+      "imports": [
+        {
+          "path": "build/stage_src/rounds.js",
+          "kind": "import-statement",
+          "original": "./rounds.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "build/stage_src/main.js": {
+      "bytes": 19726,
+      "imports": [
+        {
+          "path": "build/stage_src/constants.js",
+          "kind": "import-statement",
+          "original": "./constants.js"
+        },
+        {
+          "path": "build/stage_src/world_gen.js",
+          "kind": "import-statement",
+          "original": "./world_gen.js"
+        },
+        {
+          "path": "build/stage_src/entities_gen.js",
+          "kind": "import-statement",
+          "original": "./entities_gen.js"
+        },
+        {
+          "path": "build/stage_src/renderer.js",
+          "kind": "import-statement",
+          "original": "./renderer.js"
+        },
+        {
+          "path": "build/stage_src/bench.js",
+          "kind": "import-statement",
+          "original": "./bench.js"
+        },
+        {
+          "path": "build/stage_src/settings.js",
+          "kind": "import-statement",
+          "original": "./settings.js"
+        },
+        {
+          "path": "build/stage_src/settings_ui.js",
+          "kind": "import-statement",
+          "original": "./settings_ui.js"
+        },
+        {
+          "path": "build/stage_src/input.js",
+          "kind": "import-statement",
+          "original": "./input.js"
+        },
+        {
+          "path": "build/stage_src/collision.js",
+          "kind": "import-statement",
+          "original": "./collision.js"
+        },
+        {
+          "path": "build/stage_src/player.js",
+          "kind": "import-statement",
+          "original": "./player.js"
+        },
+        {
+          "path": "build/stage_src/weapons.js",
+          "kind": "import-statement",
+          "original": "./weapons.js"
+        },
+        {
+          "path": "build/stage_src/hud.js",
+          "kind": "import-statement",
+          "original": "./hud.js"
+        },
+        {
+          "path": "build/stage_src/rounds.js",
+          "kind": "import-statement",
+          "original": "./rounds.js"
+        },
+        {
+          "path": "build/stage_src/summary.js",
+          "kind": "import-statement",
+          "original": "./summary.js"
+        },
+        {
+          "path": "build/stage_src/bot.js",
+          "kind": "import-statement",
+          "original": "./bot.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "build/bundle.min.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "build/stage_src/main.js",
+      "inputs": {
+        "build/stage_src/constants.js": {
+          "bytesInOutput": 2782
+        },
+        "build/stage_src/math.js": {
+          "bytesInOutput": 3025
+        },
+        "build/stage_src/world_gen.js": {
+          "bytesInOutput": 16575
+        },
+        "build/stage_src/constants_ext.js": {
+          "bytesInOutput": 109
+        },
+        "build/stage_src/models_gen.js": {
+          "bytesInOutput": 15791
+        },
+        "build/stage_src/entities_gen.js": {
+          "bytesInOutput": 24116
+        },
+        "build/stage_src/shaders/common.wgsl": {
+          "bytesInOutput": 5806
+        },
+        "build/stage_src/shaders/world_entities.wgsl": {
+          "bytesInOutput": 12082
+        },
+        "build/stage_src/shaders/sky_water_fx.wgsl": {
+          "bytesInOutput": 10464
+        },
+        "build/stage_src/shaders/post_hud.wgsl": {
+          "bytesInOutput": 7707
+        },
+        "build/stage_src/glyph_atlas.js": {
+          "bytesInOutput": 4561
+        },
+        "build/stage_src/renderer.js": {
+          "bytesInOutput": 24985
+        },
+        "build/stage_src/bench.js": {
+          "bytesInOutput": 7269
+        },
+        "build/stage_src/settings.js": {
+          "bytesInOutput": 4784
+        },
+        "build/stage_src/settings_ui.js": {
+          "bytesInOutput": 15716
+        },
+        "build/stage_src/input.js": {
+          "bytesInOutput": 18894
+        },
+        "build/stage_src/collision.js": {
+          "bytesInOutput": 6922
+        },
+        "build/stage_src/player.js": {
+          "bytesInOutput": 3969
+        },
+        "build/stage_src/weapons.js": {
+          "bytesInOutput": 17616
+        },
+        "build/stage_src/hud.js": {
+          "bytesInOutput": 6245
+        },
+        "build/stage_src/rounds.js": {
+          "bytesInOutput": 6223
+        },
+        "build/stage_src/summary.js": {
+          "bytesInOutput": 10749
+        },
+        "build/stage_src/bot.js": {
+          "bytesInOutput": 4096
+        },
+        "build/stage_src/main.js": {
+          "bytesInOutput": 9207
+        }
+      },
+      "bytes": 239705
+    }
+  }
+}

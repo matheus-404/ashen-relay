@@ -1,0 +1,180 @@
+{
+  "milestone": "M2",
+  "timestamp": "2026-12-10T21:20:24.555Z",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "adapter": "nvidia lovelace",
+  "timingMethod": "gpu-timestamp-query",
+  "visualTechniques": {
+    "antiAliasing": "16-phase Halton(2,3) Temporal Anti-Aliasing (TAA) with tone-compressed YCoCg 3x3 variance clipping, exact per-instance motion vectors, fwidth analytical procedural band-limiting, and CAS sharpening",
+    "shadows": "2-Cascade Directional Cascaded Shadow Maps (2048x2048x2 depth32float) with bounding-sphere texel-snapped stabilization, slope-scaled normal offset, and 12-tap Vogel-disk PCF + cascade cross-fade",
+    "skyAtmosphere": "Early-Z dusk Rayleigh/Mie analytical sky (#1B1F3B zenith indigo to #D9622B western horizon, 12-deg sun disc + 2 stars), ray-cylinder Ring Megastructure (eastern horizon to zenith, 1:1 continents, ocean glint, cloud swirls, metallic rim), and knee-height wind-drifting dust haze",
+    "tonemapping": "Dusk-calibrated ACES Filmic tonemapping with 1.5-LSB Interleaved Gradient Noise sRGB dithering (zero sky gradient banding)",
+    "bloom": "4-Mip HDR Dual-Filter Bloom with 13-tap Karis anti-firefly soft-knee downsample and 9-tap tent upsample",
+    "water": "Depth-reconstructed murky teal Beers-law absorption (0.4m ankle-deep West Basin & -24.85m North Ravine trickle), fwidth-attenuated multi-octave organic normal ripples, shoreline foam, and Fresnel sky+Ring reflection"
+  },
+  "gpuPassBudgetsMs": {
+    "shadowCSM": 0.65,
+    "opaqueWorldEntities": 1.45,
+    "skyWaterParticles": 0.65,
+    "hdrBloom": 0.4,
+    "taaTonemapHud": 0.65,
+    "total": 3.8
+  },
+  "heapMB": {
+    "start": 34.39,
+    "end": 11,
+    "delta": -23.39
+  },
+  "uncappedGpuStressProbe1080p": {
+    "batches": 15,
+    "framesPerBatch": 10,
+    "totalFrames": 150,
+    "avgMs": 0.9547,
+    "p50Ms": 0.96,
+    "p99Ms": 1,
+    "maxMs": 1
+  },
+  "flythrough60s": {
+    "framesMeasured": 15544,
+    "gpuSamplesResolved": 15544,
+    "cpuExecutionMs": {
+      "count": 15544,
+      "avg": 0.0793,
+      "p50": 0.1,
+      "p95": 0.2,
+      "p99": 0.2,
+      "max": 0.3
+    },
+    "frameIntervalMs": {
+      "count": 15544,
+      "avg": 3.8502,
+      "p50": 3.8,
+      "p95": 3.9,
+      "p99": 4,
+      "max": 11.5
+    },
+    "gpuTotalMs": {
+      "count": 15544,
+      "avg": 0.7589,
+      "p50": 0.7864,
+      "p95": 0.852,
+      "p99": 0.9175,
+      "max": 1.3763
+    },
+    "gpuPerPassMs": {
+      "shadowCSM": {
+        "count": 15544,
+        "avg": 0.0805,
+        "p50": 0.0655,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.1311
+      },
+      "opaqueWorldEntities": {
+        "count": 15544,
+        "avg": 0.4271,
+        "p50": 0.4588,
+        "p95": 0.5243,
+        "p99": 0.5243,
+        "max": 1.0486
+      },
+      "skyWaterParticles": {
+        "count": 15544,
+        "avg": 0.0431,
+        "p50": 0.0655,
+        "p95": 0.0655,
+        "p99": 0.1311,
+        "max": 0.1966
+      },
+      "hdrBloom": {
+        "count": 15544,
+        "avg": 0.0778,
+        "p50": 0.0655,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.1311
+      },
+      "taaTonemapHud": {
+        "count": 15544,
+        "avg": 0.1303,
+        "p50": 0.1311,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.1966
+      }
+    }
+  },
+  "stressRound10_56Enemies": {
+    "framesMeasured": 4642,
+    "gpuSamplesResolved": 4642,
+    "cpuExecutionMs": {
+      "count": 4642,
+      "avg": 0.0898,
+      "p50": 0.1,
+      "p95": 0.2,
+      "p99": 0.2,
+      "max": 0.3
+    },
+    "frameIntervalMs": {
+      "count": 4642,
+      "avg": 3.846,
+      "p50": 3.8,
+      "p95": 3.9,
+      "p99": 4,
+      "max": 4
+    },
+    "gpuTotalMs": {
+      "count": 4642,
+      "avg": 0.8535,
+      "p50": 0.852,
+      "p95": 0.983,
+      "p99": 1.2452,
+      "max": 1.3763
+    },
+    "gpuPerPassMs": {
+      "shadowCSM": {
+        "count": 4642,
+        "avg": 0.0874,
+        "p50": 0.0655,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.6554
+      },
+      "opaqueWorldEntities": {
+        "count": 4642,
+        "avg": 0.5062,
+        "p50": 0.5243,
+        "p95": 0.6554,
+        "p99": 0.7209,
+        "max": 0.7209
+      },
+      "skyWaterParticles": {
+        "count": 4642,
+        "avg": 0.0458,
+        "p50": 0.0655,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.1311
+      },
+      "hdrBloom": {
+        "count": 4642,
+        "avg": 0.0768,
+        "p50": 0.0655,
+        "p95": 0.1311,
+        "p99": 0.1311,
+        "max": 0.1311
+      },
+      "taaTonemapHud": {
+        "count": 4642,
+        "avg": 0.1373,
+        "p50": 0.1311,
+        "p95": 0.1966,
+        "p99": 0.3277,
+        "max": 0.3277
+      }
+    }
+  }
+}
