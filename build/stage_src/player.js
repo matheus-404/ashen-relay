@@ -20,8 +20,10 @@ export class PlayerController {
 
     // Courtyard start position (0, -55) facing North (+Y, yaw = 90 deg) toward Relay Platform
     this.x = 0.0;
-    this.y = -20.0;
-    this.z = -3.9;
+    this.y = 0.0;
+    const startFloor = this.collision.queryFloorAndCeiling(this.x, this.y, 100)[0];
+    // The center of Lockout is a raised, walkable platform; avoid the absent legacy courtyard.
+    this.z = startFloor > -100 ? startFloor + 0.08 : 12.58;
     this.vx = 0.0;
     this.vy = 0.0;
     this.vz = 0.0;
@@ -59,8 +61,9 @@ export class PlayerController {
 
   resetToCourtyard() {
     this.x = 0.0;
-    this.y = -20.0;
-    this.z = -3.9;
+    this.y = 0.0;
+    const startFloor = this.collision.queryFloorAndCeiling(this.x, this.y, 100)[0];
+    this.z = startFloor > -100 ? startFloor + 0.08 : 12.58;
     this.vx = 0; this.vy = 0; this.vz = 0;
     this.yaw = 90.0 * DEG2RAD;
     this.pitch = 2.0 * DEG2RAD;
@@ -220,7 +223,9 @@ export class PlayerController {
 
     if (this.z < -15.0) {
       this.takeDamage(999, this.x, this.y + 5, input);
-      this.x = 0.0; this.y = -20.0; this.z = -3.9;
+      this.x = 0.0; this.y = 0.0;
+      const safeFloor = this.collision.queryFloorAndCeiling(this.x, this.y, 5)[0];
+      this.z = safeFloor > -100 ? safeFloor + 0.08 : 0.08;
       this.vx = 0; this.vy = 0; this.vz = 0;
     }
 

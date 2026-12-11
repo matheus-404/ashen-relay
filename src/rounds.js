@@ -156,13 +156,36 @@ export class RoundDirector {
     this.scheduledHunters = comp.h;
   }
 
-  spawnPointForSection(sec, indexOffset) {
-    const jitter = (this.rng() - 0.5) * 2.0;
-    const jitterY = (this.rng() - 0.5) * 2.0;
-    if (sec === 0) return [24 + jitter, jitterY, 0];     // BR1
-    if (sec === 1) return [-24 + jitter, jitterY, 0];    // S1
-    if (sec === 2) return [jitter, -24 + jitterY, -4];   // Library
-    return [jitter, 24 + jitterY, -4];                   // Lift Bot
+  spawnPointForSection(sec, indexOffset, formationRadius = 0.55) {
+    const collision = this.player.collision;
+    const targetZ = this.player.z;
+    const candidates = [];
+    // Spawn on the player's current connected deck. A mesh wide search can pick
+    // a disconnected room or a platform that only appears adjacent in XY.
+    const baseAngle = sec * Math.PI * 0.5 + indexOffset * 2.399963;
+    for (const radius of [4, 6, 8, 10]) {
+      for (let k = 0; k < 8; k++) {
+        const a = baseAngle + k * Math.PI * 0.25;
+        const x = this.player.x + Math.cos(a) * radius;
+        const y = this.player.y + Math.sin(a) * radius;
+        const floor = collision.queryFloorAndCeiling(x, y, targetZ + 0.35)[0];
+        if (floor <= -100 || floor < targetZ - 0.8 || floor > targetZ + 0.35) continue;
+        const support = [[-formationRadius, 0], [formationRadius, 0], [0, -formationRadius], [0, formationRadius]];
+        let supported = true;
+        for (const [ox, oy] of support) {
+          const neighbor = collision.queryFloorAndCeiling(x + ox, y + oy, floor + 0.4)[0];
+          if (neighbor <= -100 || Math.abs(neighbor - floor) > 0.55) { supported = false; break; }
+        }
+        if (supported) candidates.push({ x, y, z: floor + 0.08, d: radius });
+      }
+    }
+    const pool = candidates;
+    if (!pool.length) {
+      const floor = collision.queryFloorAndCeiling(this.player.x, this.player.y, targetZ + 0.6)[0];
+      return [this.player.x, this.player.y, floor > -100 ? floor + 0.08 : targetZ];
+    }
+    const p = pool[Math.floor(this.rng() * Math.min(8, pool.length))];
+    return [p.x, p.y, p.z];
   }
 
   triggerSubWave(waveIdx) {
@@ -208,8 +231,8 @@ export class RoundDirector {
     while (this.queuedHunters >= 2 && this.roundElapsed <= 255.0) {
       const activeH = this.entityWorld.aliveHunterCount();
       if (activeH + 2 > 4) break;
-      const yOff = 24.0 - (this.currSpawnedByType[3] * 1.2);
-      this.entityWorld.spawnHunterPair(0.0, yOff, -4.0);
+      const point = this.spawnPointForSection(3, this.currSpawnedByType[3], 2.1);
+      this.entityWorld.spawnHunterPair(point[0], point[1], point[2]);
       this.currSpawnedByType[3] += 2;
       this.currSpawnedBySection[3] += 2;
       this.queuedHunters -= 2;

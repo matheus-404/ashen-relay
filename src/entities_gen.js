@@ -675,6 +675,26 @@ export class EntityWorld {
         }
       }
 
+      // Short-range steering around walls: keep the combat goal, but probe a few
+      // alternate headings when the direct movement vector is blocked.
+      const wishSpeed = Math.hypot(moveVX, moveVY);
+      if (collision && wishSpeed > 0.15) {
+        const mx = moveVX / wishSpeed, my = moveVY / wishSpeed;
+        collision.raycast(ex, ey, ez + 0.75, mx, my, 0, 1.45, null, this.rayScratch);
+        if (this.rayScratch.hit && this.rayScratch.t < 1.35) {
+          const base = Math.atan2(goalY - ey, goalX - ex);
+          const turns = [0.78, -0.78, 1.35, -1.35, 2.15, -2.15, Math.PI];
+          let best = null;
+          for (const turn of turns) {
+            const a = base + turn, dx = Math.cos(a), dy = Math.sin(a);
+            collision.raycast(ex, ey, ez + 0.75, dx, dy, 0, 1.65, null, this.rayScratch);
+            if (!this.rayScratch.hit || this.rayScratch.t > 1.5) { best = [dx, dy]; break; }
+          }
+          if (best) { moveVX = best[0] * wishSpeed; moveVY = best[1] * wishSpeed; }
+          else { moveVX = 0; moveVY = 0; }
+        }
+      }
+
       let nx = clampVal(ex + moveVX * dt, -86.0, 86.0);
       let ny = clampVal(ey + moveVY * dt, -78.0, 86.0);
 
@@ -684,17 +704,27 @@ export class EntityWorld {
         body.vx = moveVX; body.vy = moveVY; body.vz = 0;
         const bodyRadius = type === 3 ? 0.92 : (type === 2 ? 0.56 : (type === 1 ? 0.46 : 0.44));
         const bodyHeight = type === 3 ? 3.45 : (type === 2 ? 2.55 : (type === 1 ? 1.75 : 1.22));
-        const floorZ = collision.resolveCapsule(body, bodyRadius, bodyHeight, type === 3 ? 0.62 : 0.52);
-
-        if (floorZ - ez <= 1.55 && ez - floorZ <= 2.4) {
-          if (Math.hypot(this.eX[i] - 0, this.eY[i] - 24) < 4 && this.eZ[i] < 4) {
-            this.eZ[i] += dt * 15.0;
+        const maxUp = type === 3 ? 0.62 : 0.52;
+        const canStand = (floor) => floor > -100 && floor - ez <= (type === 3 ? 1.55 : 1.25) && ez - floor <= 2.4;
+        let floorZ = collision.resolveCapsule(body, bodyRadius, bodyHeight, maxUp);
+        let moved = canStand(floorZ);
+        if (!moved) {
+          // Attempt axis-separated movement to slide around a blocked diagonal.
+          body.x = nx; body.y = ey; body.z = ez;
+          floorZ = collision.resolveCapsule(body, bodyRadius, bodyHeight, maxUp);
+          moved = canStand(floorZ);
+          if (!moved) {
+            body.x = ex; body.y = ny; body.z = ez;
+            floorZ = collision.resolveCapsule(body, bodyRadius, bodyHeight, maxUp);
+            moved = canStand(floorZ);
           }
-          if (this.eZ[i] < -15.0) this.damageEnemy(i, 999, false, 0);
+        }
+        if (moved) {
           this.eX[i] = body.x;
           this.eY[i] = body.y;
           this.eZ[i] += (floorZ - this.eZ[i]) * Math.min(1.0, dt * 14.0);
         }
+        if (this.eZ[i] < -15.0) this.damageEnemy(i, 999, false, 0);
       } else {
         this.eX[i] = nx; this.eY[i] = ny;
       }

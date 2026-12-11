@@ -149,6 +149,8 @@ export class Renderer {
       -82.0,  48.0, -24.85,  82.0,  48.0, -24.85,  82.0,  62.0, -24.85,
       -82.0,  48.0, -24.85,  82.0,  62.0, -24.85, -82.0,  62.0, -24.85
     ]);
+    // These water quads belonged to the previous basin map; keep them below Lockout.
+    for (let i = 2; i < waterVerts.length; i += 3) waterVerts[i] -= 100.0;
     this.waterVB = mkBuf(waterVerts.byteLength, V, waterVerts);
 
     // 4. HUD Dynamic Quad Vertex Buffer & Uniform Buffers
