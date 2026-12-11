@@ -317,7 +317,7 @@ export class Renderer {
         depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less-equal' }
       }),
       dev.createRenderPipelineAsync({
-        layout: plMain,
+        layout: plSky,
         vertex: { module: worldEntitiesMod, entryPoint: 'vs_entity_outline', buffers: entityVertexLayouts },
         fragment: { module: worldEntitiesMod, entryPoint: 'fs_entity_outline', targets: [{ format: 'r8unorm' }] },
         primitive: { topology: 'triangle-list', cullMode: 'none' }
@@ -857,7 +857,7 @@ export class Renderer {
       const outlinePass = enc.beginRenderPass(this.passDescEnemyOutline);
       if (drawEnemyOutline) {
         outlinePass.setPipeline(this.enemyOutlinePipe);
-        outlinePass.setBindGroup(0, this.bgMainScene);
+        outlinePass.setBindGroup(0, this.bgFrameOnly);
         outlinePass.setVertexBuffer(0, this.entityVB);
         outlinePass.setVertexBuffer(1, this.instanceVB);
         outlinePass.setIndexBuffer(this.entityIB, 'uint32');

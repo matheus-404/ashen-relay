@@ -151,13 +151,13 @@ fn shadeDaylightPBR(
   let diff = kD * albedo / PI;
 
   // Neutral afternoon sunlight.
-  let sunColor = vec3<f32>(3.65, 3.90, 4.35);
+  let sunColor = vec3<f32>(1.4, 1.65, 1.95);
   var color = (diff + spec) * sunColor * NdotL * shadow;
 
   // Analytical blue-sky hemisphere and neutral ground bounce.
-  let skyZenith  = vec3<f32>(0.32, 0.50, 0.88);
-  let skyWest    = vec3<f32>(0.66, 0.78, 1.02);
-  let groundRust = vec3<f32>(0.22, 0.23, 0.20);
+  let skyZenith  = vec3<f32>(0.42, 0.52, 0.64);
+  let skyWest    = vec3<f32>(0.55, 0.64, 0.74);
+  let groundRust = vec3<f32>(0.72, 0.80, 0.88);
   let westWeight = clamp(-N.x * 0.5 + 0.5, 0.0, 1.0);
   let hemiSky = mix(skyZenith, skyWest, pow(westWeight, 1.6) * (1.0 - max(N.z, 0.0) * 0.55));
   let irr = mix(groundRust, hemiSky, clamp(N.z * 0.5 + 0.5, 0.0, 1.0));

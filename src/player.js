@@ -20,8 +20,8 @@ export class PlayerController {
 
     // Courtyard start position (0, -55) facing North (+Y, yaw = 90 deg) toward Relay Platform
     this.x = 0.0;
-    this.y = -55.0;
-    this.z = 0.03;
+    this.y = -20.0;
+    this.z = -3.9;
     this.vx = 0.0;
     this.vy = 0.0;
     this.vz = 0.0;
@@ -59,8 +59,8 @@ export class PlayerController {
 
   resetToCourtyard() {
     this.x = 0.0;
-    this.y = -55.0;
-    this.z = 0.03;
+    this.y = -20.0;
+    this.z = -3.9;
     this.vx = 0; this.vy = 0; this.vz = 0;
     this.yaw = 90.0 * DEG2RAD;
     this.pitch = 2.0 * DEG2RAD;
@@ -212,11 +212,15 @@ export class PlayerController {
     }
 
     // Ravine chasm safety recovery: if player drops deep into the -25m North Ravine, deal shield hit & return to south bridge approach
+    // Grav Lift Check
+    if (this.x > -4 && this.x < 4 && this.y > 20 && this.y < 28 && this.z < 6) {
+      this.vz += 45.0 * dt;
+      this.grounded = false;
+    }
+
     if (this.z < -15.0) {
-      this.takeDamage(65, this.x, this.y + 5, input);
-      this.x = 0.0;
-      this.y = 22.0;
-      this.z = 3.05;
+      this.takeDamage(999, this.x, this.y + 5, input);
+      this.x = 0.0; this.y = -20.0; this.z = -3.9;
       this.vx = 0; this.vy = 0; this.vz = 0;
     }
 

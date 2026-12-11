@@ -4,6 +4,7 @@
 import { NAMES, AMMO_CRATE_POS } from './constants.js';
 import { DEG2RAD, clampVal } from './constants_ext.js';
 import { createRng } from './math.js';
+import { getProjectileColor } from './projectile_colors.js';
 
 // Weapon IDs (1:1 mapping to Doc Section 5)
 export const WPN = {
@@ -32,30 +33,20 @@ export const WEAPON_DEFS = [
   { id: 6,  name: NAMES.weapons.smg,            mag: 60, maxRes: 240, startRes: 180, rpm: 900, auto: true,  burst: 1, pellets: 1, dmg: 9.5,  headMult: 1.25, spreadDeg: 2.4, bloomAdd: 0.22, bloomMax: 5.6, zoom: 1.20, reloadSec: 1.65, recoil: 0.009, projSpd: 0,    splashR: 0,   alien: false, meshKind: 2, tint: [0.18, 0.20, 0.23], emiss: [0.95, 0.65, 0.2] },
   { id: 7,  name: NAMES.weapons.plasmaPistol,   mag: 100,maxRes: 0,   startRes: 0,   rpm: 360, auto: false, burst: 1, pellets: 1, dmg: 19.0, headMult: 1.10, spreadDeg: 0.9, bloomAdd: 0.30, bloomMax: 2.8, zoom: 1.25, reloadSec: 1.30, recoil: 0.012, projSpd: 58.0, splashR: 0,   alien: true,  meshKind: 1, tint: [0.28, 0.15, 0.48], emiss: [0.15, 1.0, 0.45] },
   { id: 8,  name: NAMES.weapons.plasmaRifle,    mag: 100,maxRes: 0,   startRes: 0,   rpm: 540, auto: true,  burst: 1, pellets: 1, dmg: 16.5, headMult: 1.15, spreadDeg: 1.4, bloomAdd: 0.25, bloomMax: 3.8, zoom: 1.25, reloadSec: 1.60, recoil: 0.011, projSpd: 62.0, splashR: 0,   alien: true,  meshKind: 1, tint: [0.20, 0.22, 0.54], emiss: [0.15, 0.85, 1.0] },
-  { id: 9,  name: NAMES.weapons.carbine,        mag: 18, maxRes: 72,  startRes: 54,  rpm: 300, auto: false, burst: 1, pellets: 1, dmg: 25.0, headMult: 2.15, spreadDeg: 0.2, bloomAdd: 0.32, bloomMax: 1.5, zoom: 2.20, reloadSec: 1.75, recoil: 0.018, projSpd: 0,    splashR: 0,   alien: true,  meshKind: 1, tint: [0.34, 0.18, 0.44], emiss: [0.2, 1.0, 0.45] },
-  { id: 10, name: NAMES.weapons.needler,        mag: 24, maxRes: 72,  startRes: 48,  rpm: 620, auto: true,  burst: 1, pellets: 1, dmg: 15.0, headMult: 1.15, spreadDeg: 1.5, bloomAdd: 0.20, bloomMax: 3.4, zoom: 1.25, reloadSec: 1.85, recoil: 0.010, projSpd: 46.0, splashR: 0,   alien: true,  meshKind: 1, tint: [0.38, 0.14, 0.46], emiss: [1.0, 0.22, 0.88] },
+  { id: 9,  name: NAMES.weapons.carbine,        mag: 18, maxRes: 72,  startRes: 54,  rpm: 300, auto: false, burst: 1, pellets: 1, dmg: 25.0, headMult: 2.15, spreadDeg: 0.2, bloomAdd: 0.32, bloomMax: 1.5, zoom: 2.20, reloadSec: 1.75, recoil: 0.018, projSpd: 0,    splashR: 0,   alien: false,  meshKind: 1, tint: [0.34, 0.18, 0.44], emiss: [0.2, 1.0, 0.45] },
+  { id: 10, name: NAMES.weapons.needler,        mag: 24, maxRes: 72,  startRes: 48,  rpm: 620, auto: true,  burst: 1, pellets: 1, dmg: 15.0, headMult: 1.15, spreadDeg: 1.5, bloomAdd: 0.20, bloomMax: 3.4, zoom: 1.25, reloadSec: 1.85, recoil: 0.010, projSpd: 46.0, splashR: 0,   alien: false,  meshKind: 1, tint: [0.38, 0.14, 0.46], emiss: [1.0, 0.22, 0.88] },
   { id: 11, name: NAMES.weapons.energySword,    mag: 100,maxRes: 0,   startRes: 0,   rpm: 95,  auto: false, burst: 1, pellets: 1, dmg: 185.0,headMult: 1.00, spreadDeg: 0.0, bloomAdd: 0.00, bloomMax: 0.0, zoom: 1.10, reloadSec: 0.50, recoil: 0.030, projSpd: 0,    splashR: 0,   alien: true,  meshKind: 1, tint: [0.65, 0.85, 1.00], emiss: [0.35, 0.95, 1.0] },
   { id: 12, name: NAMES.weapons.fuelRod,        mag: 5,  maxRes: 15,  startRes: 10,  rpm: 110, auto: false, burst: 1, pellets: 1, dmg: 145.0,headMult: 1.00, spreadDeg: 0.6, bloomAdd: 0.85, bloomMax: 3.0, zoom: 1.60, reloadSec: 2.50, recoil: 0.055, projSpd: 48.0, splashR: 4.8, alien: true,  meshKind: 1, tint: [0.36, 0.26, 0.14], emiss: [0.2, 1.0, 0.25] }
 ];
 
 // Exact Ground Weapon Spawn Table from Doc Section 5
 const STATIC_WEAPON_SPAWNS = [
-  // Battle Rifle: two on bunker roof, one in garage
-  { wpn: WPN.BR,      x: -3.8,  y: -66.5, z: 6.15, minRound: 1 },
-  { wpn: WPN.BR,      x:  3.8,  y: -66.5, z: 6.15, minRound: 1 },
-  { wpn: WPN.BR,      x: 13.0,  y: -55.0, z: 0.08, minRound: 1 },
-  // Shotgun: bunker ground floor left (west) wall; basin cargo hauler
-  { wpn: WPN.SHOTGUN, x: -9.2,  y: -70.5, z: 0.08, minRound: 1 },
-  { wpn: WPN.SHOTGUN, x: -48.5, y:   6.0, z: 0.05, minRound: 1 },
-  // Sniper Rifle (4 mags): East Ridge top; bunker roof
-  { wpn: WPN.SNIPER,  x: 58.2,  y:   4.8, z: 12.05,minRound: 1 },
-  { wpn: WPN.SNIPER,  x:  0.0,  y: -66.5, z: 6.15, minRound: 1 },
-  // SMG: bunker ground floor; basin containers
-  { wpn: WPN.SMG,     x:  8.5,  y: -71.0, z: 0.08, minRound: 1 },
-  { wpn: WPN.SMG,     x: -40.8, y: -15.5, z: 0.05, minRound: 1 },
-  // Rocket Launcher (2 rockets): Relay Platform north & south ramps on Rounds 4, 7, 10
-  { wpn: WPN.ROCKET,  x:  0.0,  y:  20.8, z: 3.05, rocketWaveOnly: true },
-  { wpn: WPN.ROCKET,  x:  0.0,  y: -20.8, z: 3.05, rocketWaveOnly: true }
+  { wpn: WPN.SNIPER,  x: -20.0, y: 0.0, z: 8.05, minRound: 1 },
+  { wpn: WPN.SWORD,   x: -3.0,  y: -20.0, z: -3.95, minRound: 1 },
+  { wpn: WPN.SHOTGUN, x:  3.0,  y: -20.0, z: -3.95, minRound: 1 },
+  { wpn: WPN.BR,      x:  20.0, y: 0.0, z: 8.05, minRound: 1 },
+  { wpn: WPN.BR,      x:  0.0,  y: 20.0, z: 4.05, minRound: 1 },
+  { wpn: WPN.ROCKET,  x:  0.0,  y: 0.0, z: 6.05, rocketWaveOnly: false }
 ];
 
 const MAX_PICKUPS = 32;
@@ -486,7 +477,23 @@ export class WeaponSystem {
         this.spawnProjectile(def.id, eyeX + dx * 0.5, eyeY + dy * 0.5, eyeZ - 0.08 + dz * 0.5, dx * def.projSpd, dy * def.projSpd, dz * def.projSpd);
       } else {
         this.collision.raycast(eyeX, eyeY, eyeZ, dx, dy, dz, 130.0, entityWorld, this.rayHit);
-        // Spawn subtle tracer spark particle at impact
+        if (entityWorld) {
+          const pIdx = 310 + ((entityWorld.impactCursor++) % (448 - 310));
+          const color = getProjectileColor(def.id);
+          entityWorld.pKind[pIdx] = 5;
+          entityWorld.pColorR[pIdx] = color[0];
+          entityWorld.pColorG[pIdx] = color[1];
+          entityWorld.pColorB[pIdx] = color[2];
+          entityWorld.pX[pIdx] = eyeX + dx * 1.5;
+          entityWorld.pY[pIdx] = eyeY + dy * 1.5;
+          entityWorld.pZ[pIdx] = eyeZ + dz * 1.5;
+          entityWorld.pVX[pIdx] = dx * 240.0;
+          entityWorld.pVY[pIdx] = dy * 240.0;
+          entityWorld.pVZ[pIdx] = dz * 240.0;
+          entityWorld.pSize[pIdx] = 0.04;
+          entityWorld.pLife[pIdx] = 0.0;
+          entityWorld.pMaxLife[pIdx] = 0.08;
+        }
         if (this.rayHit.hit && entityWorld) {
           entityWorld.spawnImpactSpark(this.rayHit.x, this.rayHit.y, this.rayHit.z, this.rayHit.entityIdx >= 0, def.id);
           if (this.rayHit.entityIdx >= 0) {
@@ -524,6 +531,7 @@ export class WeaponSystem {
     const ex = entityWorld.eX[eIdx], ey = entityWorld.eY[eIdx], ez = entityWorld.eZ[eIdx];
     const killed = entityWorld.damageEnemy(eIdx, dmg, def.alien, def.id);
     this.hitMarkerTimer = 0.13;
+    if (this.onSound) this.onSound('hitmarker');
     if (killed) {
       this.killMarkerTimer = 0.24;
       this.totalKills++;
@@ -566,6 +574,7 @@ export class WeaponSystem {
       const dmg = isSword ? 185.0 : 72.0;
       const killed = entityWorld.damageEnemy(eIdx, dmg, true, isSword ? WPN.SWORD : 0);
       this.hitMarkerTimer = 0.14;
+      if (this.onSound) this.onSound('hitmarker');
       if (killed) {
         this.killMarkerTimer = 0.25;
         this.totalKills++;
@@ -723,6 +732,7 @@ export class WeaponSystem {
           const falloff = 1.0 - (d / radius) * 0.72;
           const killed = entityWorld.damageEnemy(i, maxDmg * falloff, true, wpnId);
           this.hitMarkerTimer = 0.14;
+      if (this.onSound) this.onSound('hitmarker');
           if (killed) {
             this.killMarkerTimer = 0.25;
             this.totalKills++;

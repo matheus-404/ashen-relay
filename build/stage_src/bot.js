@@ -42,8 +42,8 @@ export class AutomatedBot {
     }
 
     // Patrol up from South Courtyard onto Relay Platform center ring
-    const patrolX = Math.cos(this.strafePhase * 0.45) * 11.0;
-    const patrolY = Math.sin(this.strafePhase * 0.45) * 11.0;
+    const patrolX = Math.cos(this.strafePhase * 0.45) * 4.0;
+    const patrolY = Math.sin(this.strafePhase * 0.45) * 4.0 - 20.0;
     const dxP = patrolX - this.player.x;
     const dyP = patrolY - this.player.y;
     const distPatrol = Math.hypot(dxP, dyP) || 1.0;

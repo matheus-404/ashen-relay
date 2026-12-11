@@ -31,10 +31,10 @@ fn evaluateSkyAndRing(rayDir : vec3<f32>, sunDir : vec3<f32>, timeSec : f32) -> 
   let up = clamp(d.z, -0.25, 1.0);
 
   // Bright blue afternoon sky with a pale, cloud-softened horizon.
-  let indigoZenith = vec3<f32>(0.28, 0.48, 0.92);
-  let midSky       = vec3<f32>(0.43, 0.64, 1.02);
-  let eastHorizon  = vec3<f32>(0.62, 0.76, 1.08);
-  let westHorizon  = vec3<f32>(0.66, 0.78, 1.10);
+  let indigoZenith = vec3<f32>(0.26, 0.34, 0.44);
+  let midSky       = vec3<f32>(0.44, 0.54, 0.66);
+  let eastHorizon  = vec3<f32>(0.66, 0.75, 0.84);
+  let westHorizon  = vec3<f32>(0.68, 0.77, 0.86);
 
   let westFactor = pow(clamp(-d.x * 0.5 + 0.5, 0.0, 1.0), 1.85);
   let horizonBand = pow(1.0 - clamp(up, 0.0, 1.0), 3.1);
@@ -297,6 +297,6 @@ fn fs_particle(in : ParticleVSOut) -> @location(0) vec4<f32> {
     let bgWorld = bgH.xyz / max(bgH.w, 1e-6);
     let softDepth = clamp(distance(bgWorld, uFrame.camPosTime.xyz) - distance(in.worldPos, uFrame.camPosTime.xyz), 0.0, 1.2);
     let a = rawA * radial * softDepth;
-    return vec4<f32>(in.colAlpha.rgb * a, a);
+    return vec4<f32>(vec3<f32>(0.96, 0.99, 1.0) * a, a);
   }
 }

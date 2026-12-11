@@ -11,7 +11,6 @@ export function buildEntityMeshes() {
   return buildAllGameMeshes();
 }
 
-// Up to 56 enemies + 56 enemy-held weapons + 1 player viewmodel + 32 pickups + 64 projectiles/grenades + 5 vehicles + 1 dropship + 14 shields
 export const MAX_INSTANCES = 272;
 export const INSTANCE_FLOATS = 16;
 export const MAX_PARTICLES = 448;
@@ -23,26 +22,26 @@ const MAX_ENEMY_GREN = 10;
 // AI Behavioral States (Doc Section 3)
 const AI_ADVANCE  = 0;
 const AI_COMBAT   = 1;
-const AI_PANIC    = 2; // Grunts flee when nearby Elite leader dies
-const AI_RETREAT  = 3; // Elites fall back to recharge broken shields
-const AI_DODGE    = 4; // Elites leap sideways to dodge nearby grenades
-const AI_PEEK     = 5; // Jackals peek out from behind curved cyan arm shield
-const AI_BASH     = 6; // Hunters close-range shield-bash lunge + recovery
+const AI_PANIC    = 2;
+const AI_RETREAT  = 3;
+const AI_DODGE    = 4;
+const AI_PEEK     = 5;
+const AI_BASH     = 6;
 
 export class EntityWorld {
   constructor(seed) {
     this.rng = createRng(seed);
     this.stressActive = false;
-    this.difficultyMult = 1.0; // Round 4 = 1.00 Heroic baseline
+    this.difficultyMult = 1.0;
 
     // SoA Enemy State (64 slots)
     this.enemyCount = 0;
     this.eAlive = new Uint8Array(64);
-    this.eType = new Uint8Array(64);     // 0=Grunt, 1=Jackal, 2=Elite, 3=Hunter
-    this.eRank = new Uint8Array(64);     // Elite: 0=Minor Blue, 1=Major Red, 2=Ultra White; Jackal: 1=Sniper (R5+)
-    this.eWeapon = new Uint8Array(64);   // Exact weapon ID carried & guaranteed-dropped on death
+    this.eType = new Uint8Array(64);
+    this.eRank = new Uint8Array(64);
+    this.eWeapon = new Uint8Array(64);
     this.eState = new Uint8Array(64);
-    this.ePartner = new Int8Array(64).fill(-1); // Hunter pair partner index
+    this.ePartner = new Int8Array(64).fill(-1);
     this.eHp = new Float32Array(64);
     this.eMaxHp = new Float32Array(64);
     this.eShield = new Float32Array(64);
@@ -72,9 +71,9 @@ export class EntityWorld {
     this.eGrenTimer = new Float32Array(64);
     this.eStrafeDir = new Int8Array(64);
 
-    // Enemy Projectiles Pool (Plasma Bolts, Homing Needler Shards, Carbine Beams, Arcing Fuel Rods)
+    // Enemy Projectiles Pool
     this.epActive = new Uint8Array(MAX_ENEMY_PROJ);
-    this.epKind = new Uint8Array(MAX_ENEMY_PROJ); // 7=plasmaPistol, 8=plasmaRifle, 9=carbine, 10=needler, 12=fuelRod
+    this.epKind = new Uint8Array(MAX_ENEMY_PROJ);
     this.epX = new Float32Array(MAX_ENEMY_PROJ);
     this.epY = new Float32Array(MAX_ENEMY_PROJ);
     this.epZ = new Float32Array(MAX_ENEMY_PROJ);
@@ -86,7 +85,7 @@ export class EntityWorld {
     this.epOwnerX = new Float32Array(MAX_ENEMY_PROJ);
     this.epOwnerY = new Float32Array(MAX_ENEMY_PROJ);
 
-    // Enemy Thrown Plasma Grenades Pool (Grunts occasionally lob glowing plasma grenades!)
+    // Enemy Thrown Plasma Grenades Pool
     this.egActive = new Uint8Array(MAX_ENEMY_GREN);
     this.egX = new Float32Array(MAX_ENEMY_GREN);
     this.egY = new Float32Array(MAX_ENEMY_GREN);
@@ -96,8 +95,8 @@ export class EntityWorld {
     this.egVZ = new Float32Array(MAX_ENEMY_GREN);
     this.egFuse = new Float32Array(MAX_ENEMY_GREN);
 
-    // SoA Vehicles (exact 5 vehicles from Doc Section 6)
-    this.vKind = new Uint8Array(5); // 0=gungoose, 1=ghost
+    // SoA Vehicles
+    this.vKind = new Uint8Array(5);
     this.vX = new Float32Array(5);
     this.vY = new Float32Array(5);
     this.vZ = new Float32Array(5);
@@ -107,7 +106,7 @@ export class EntityWorld {
     this.vYaw = new Float32Array(5);
     this.vPrevYaw = new Float32Array(5);
 
-    // Harbinger / Phantom Dropship state (hovers 15m above North Bridge during wave drops & 5:00 extraction!)
+    // Dropship state
     this.dropshipActive = 0;
     this.dropshipTimer = 0;
     this.dropX = 0; this.dropY = 80; this.dropZ = 18.25; this.dropYaw = -Math.PI * 0.5;
@@ -129,26 +128,21 @@ export class EntityWorld {
     this.pColorG = new Float32Array(MAX_PARTICLES);
     this.pColorB = new Float32Array(MAX_PARTICLES);
 
-    // Contiguous GPU Instance & Particle Staging Buffers
     this.instanceData = new Float32Array(MAX_INSTANCES * INSTANCE_FLOATS);
     this.particleData = new Float32Array(MAX_PARTICLES * PARTICLE_FLOATS);
 
-    // 22 Archetype Batch Slots:
-    // 0..3: grunt, jackal, elite, hunter | 4..6: ghost, gungoose, phantom | 7..19: wpn_0..wpn_12 | 20: ordnance | 21: jackalShield
     this.batchStart = new Uint32Array(22);
     this.batchCount = new Uint32Array(22);
     this.impactCursor = 310;
-    this.prevVmX = 0; this.prevVmY = -55; this.prevVmZ = 1.6; this.prevVmYaw = 1.57;
+    this.prevVmX = 0; this.prevVmY = -20; this.prevVmZ = 1.6; this.prevVmYaw = 1.57;
 
     this.rayScratch = { hit: false, t: 0, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 1, entityIdx: -1 };
     this.enemyCollisionState = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
 
-    this.resetVehicles();
     this.initAmbientParticles();
   }
 
   setRoundDifficulty(roundNum) {
-    // Round 4 = 1.00 (Halo 3 Heroic baseline); Rounds 1-3 ramp up; Rounds 5-10 climb gently without becoming Legendary
     if (roundNum <= 1) this.difficultyMult = 0.72;
     else if (roundNum === 2) this.difficultyMult = 0.82;
     else if (roundNum === 3) this.difficultyMult = 0.91;
@@ -163,7 +157,6 @@ export class EntityWorld {
     this.egActive.fill(0);
   }
 
-  // Phantom extraction at 5:00 round end (Doc Section 1: "Anything still alive at 5:00 is pulled out by Phantom dropships")
   extractSurvivingEnemies() {
     let extracted = 0;
     for (let i = 0; i < this.enemyCount; i++) {
@@ -200,23 +193,18 @@ export class EntityWorld {
     return c;
   }
 
-  // Exact User-Specified Weapon Assignment Rules:
-  // - Grunts: Needler (10) or Plasma Pistol (7)
-  // - Jackals: Needler (10), Plasma Pistol (7), or Carbine (9) (Sniper Jackals R5+ use Carbine 9)
-  // - Elites: Minor/Major only Plasma Rifle (8); Ultra (R8+) randomized Plasma Rifle (8) or Energy Sword (11)
-  // - Hunters: Fuel Rod Gun (12)
   assignWeaponForEnemy(type, rank) {
     const r = this.rng();
     if (type === 0) return r < 0.50 ? 10 : 7;
     if (type === 1) {
-      if (rank === 1) return 9; // Sniper Jackal (Round 5+)
+      if (rank === 1) return 9;
       return r < 0.34 ? 10 : (r < 0.67 ? 7 : 9);
     }
     if (type === 2) {
-      if (rank === 2) return r < 0.50 ? 8 : 11; // Ultra Elite (Round 8+)
+      if (rank === 2) return r < 0.50 ? 8 : 11;
       return 8;
     }
-    return 12; // Hunter -> Fuel Rod Gun
+    return 12;
   }
 
   initEnemyVitality(i, type, rank) {
@@ -246,7 +234,6 @@ export class EntityWorld {
     this.eShield[i] = this.eMaxShield[i];
   }
 
-  // Spawn single enemy into a free slot; returns slot index (or -1 if all 64 slots full)
   spawnEnemy(type, rank, x, y, z) {
     let slot = -1;
     for (let i = 0; i < this.enemyCount; i++) {
@@ -267,12 +254,11 @@ export class EntityWorld {
     this.ePhase[slot] = this.rng() * Math.PI * 2;
     this.eRadius[slot] = type === 3 ? 1.4 : 2.0;
     this.eSpeed[slot] = type === 3 ? 2.5 : (type === 2 ? (this.eWeapon[slot] === 11 ? 5.8 : 4.3) : (type === 1 ? 3.7 : 3.4));
-    this.eYaw[slot] = Math.atan2(-55.0 - y, 0.0 - x);
+    this.eYaw[slot] = Math.atan2(-20.0 - y, 0.0 - x);
     this.ePrevYaw[slot] = this.eYaw[slot];
     return slot;
   }
 
-  // Hunters ALWAYS spawn in pairs (never odd numbers!)
   spawnHunterPair(xCenter, yCenter, zDeck) {
     this.summonDropship(8.0);
     const sA = this.spawnEnemy(3, 0, xCenter - 1.85, yCenter, zDeck);
@@ -298,7 +284,6 @@ export class EntityWorld {
       const rem = (sDmg - this.eShield[i]) / sMult;
       this.eShield[i] = 0;
       this.eHp[i] -= rem;
-      // Doc Section 3: Elites fall back to recharge shields when broken!
       if (this.eType[i] === 2 && this.eWeapon[i] !== 11) {
         this.eState[i] = AI_RETREAT;
         this.eStateTimer[i] = 4.2;
@@ -310,7 +295,6 @@ export class EntityWorld {
     if (this.eHp[i] <= 0) {
       this.eAlive[i] = 0;
       this.spawnImpactSpark(this.eX[i], this.eY[i], this.eZ[i] + 1.0, true, weaponId);
-      // Doc Section 3: Grunts panic and flee when their Elite leader dies!
       if (this.eType[i] === 2) {
         const lx = this.eX[i], ly = this.eY[i];
         for (let g = 0; g < this.enemyCount; g++) {
@@ -372,8 +356,6 @@ export class EntityWorld {
       this.vX[i] = sp.x;
       this.vY[i] = sp.y;
       let gz = sampleTerrainHeight(sp.x, sp.y);
-      if (sp.x < -54 && Math.abs(sp.y) < 8) gz = 0.36;
-      else if (Math.abs(sp.x) < 15 && sp.y < -45) gz = 0.03;
       this.vZ[i] = gz;
       this.vYaw[i] = sp.yawDeg * DEG2RAD;
       this.vPrevX[i] = this.vX[i];
@@ -394,59 +376,26 @@ export class EntityWorld {
 
   respawnParticle(i, initialAge = 0) {
     const rng = this.rng;
-    const kind = this.pKind[i];
-    if (kind === 0) {
-      if (rng() < 0.75) {
-        this.pX[i] = -50.4 + (rng() - 0.5) * 6.5;
-        this.pY[i] = 7.6 + (rng() - 0.5) * 5.0;
-        this.pZ[i] = 0.6 + rng() * 1.4;
-      } else {
-        const s = rng() < 0.65 ? -1 : 1;
-        this.pX[i] = s < 0 ? -4.5 + (rng() - 0.5) * 1.4 : 4.6 + (rng() - 0.5) * 1.2;
-        this.pY[i] = s < 0 ? -34.4 + (rng() - 0.5) * 2.0 : -29.8 + (rng() - 0.5) * 1.2;
-        this.pZ[i] = 0.4 + rng() * 0.5;
-      }
-      this.pVX[i] = 1.35 + rng() * 1.1;
-      this.pVY[i] = (rng() - 0.5) * 0.7;
-      this.pVZ[i] = 1.1 + rng() * 1.5;
-      this.pSize[i] = 0.022 + rng() * 0.028;
-      this.pMaxLife[i] = 2.6 + rng() * 2.2;
-    } else if (kind === 1) {
-      this.pX[i] = (rng() * 2.0 - 1.0) * 78.0;
-      this.pY[i] = (rng() * 2.0 - 1.0) * 72.0;
-      const gz = Math.max(-0.1, sampleTerrainHeight(this.pX[i], this.pY[i]));
-      this.pZ[i] = gz + 0.25 + rng() * 0.95;
-      this.pVX[i] = 3.2 + rng() * 2.0;
-      this.pVY[i] = (rng() - 0.5) * 0.5;
-      this.pVZ[i] = (rng() - 0.5) * 0.12;
-      this.pSize[i] = 1.35 + rng() * 1.6;
-      this.pMaxLife[i] = 5.0 + rng() * 4.0;
-    } else {
-      const idx = (rng() * Math.max(1, this.enemyCount)) | 0;
-      this.pX[i] = this.enemyCount > 0 ? this.eX[idx] : (rng() - 0.5) * 30.0;
-      this.pY[i] = this.enemyCount > 0 ? this.eY[idx] : (rng() - 0.5) * 30.0;
-      this.pZ[i] = (this.enemyCount > 0 ? this.eZ[idx] : 3.0) + 1.1;
-      const ang = Math.atan2(-this.pY[i], -this.pX[i]) + (rng() - 0.5) * 0.35;
-      this.pVX[i] = Math.cos(ang) * 22.0;
-      this.pVY[i] = Math.sin(ang) * 22.0;
-      this.pVZ[i] = (rng() - 0.45) * 2.2;
-      this.pSize[i] = 0.22 + rng() * 0.12;
-      this.pMaxLife[i] = 0.9 + rng() * 0.7;
-    }
+    this.pX[i] = (rng() * 2.0 - 1.0) * 40.0;
+    this.pY[i] = (rng() * 2.0 - 1.0) * 40.0;
+    this.pZ[i] = 15.0 + rng() * 5.0;
+    this.pVX[i] = (rng() - 0.5) * 1.5;
+    this.pVY[i] = (rng() - 0.5) * 1.5;
+    this.pVZ[i] = -2.0 - rng() * 3.0;
+    this.pSize[i] = 0.04 + rng() * 0.04;
+    this.pMaxLife[i] = 6.0 + rng() * 3.0;
     this.pLife[i] = initialAge % this.pMaxLife[i];
-    this.pX[i] += this.pVX[i] * this.pLife[i] * 0.35;
-    this.pY[i] += this.pVY[i] * this.pLife[i] * 0.35;
-    this.pZ[i] += this.pVZ[i] * this.pLife[i] * 0.35;
+    this.pX[i] += this.pVX[i] * this.pLife[i];
+    this.pY[i] += this.pVY[i] * this.pLife[i];
+    this.pZ[i] += this.pVZ[i] * this.pLife[i];
   }
 
-  // Round-10 Stress Workload for ?bench=1 (56 simultaneous enemies: 22G, 14J, 14E, 6H)
   activateRound10Stress(enable) {
     this.stressActive = enable;
     this.dropshipActive = enable ? 1 : 0;
     this.dropshipTimer = enable ? 9999 : 0;
     if (!enable) {
       this.clearAllEnemies();
-      this.resetVehicles();
       return;
     }
 
@@ -461,28 +410,9 @@ export class EntityWorld {
       this.eRank[i] = (i % 3);
       this.initEnemyVitality(i, type, this.eRank[i]);
 
-      let hx = 0, hy = 0, hz = 0;
-      if (type === 3) {
-        const pairIdx = ((i - 50) / 2) | 0;
-        const side = (i % 2 === 0) ? -1.8 : 1.8;
-        if (pairIdx === 0) { hx = side; hy = 38.0; hz = 3.25; }
-        else if (pairIdx === 1) { hx = side * 2.2; hy = 12.5; hz = 3.0; }
-        else { hx = side * 1.9; hy = -29.0; hz = 0.05; }
-      } else {
-        const zone = i % 20;
-        if (zone < 8) {
-          const a = rng() * Math.PI * 2, rad = 4.5 + rng() * 13.5;
-          hx = Math.cos(a) * rad; hy = Math.sin(a) * rad; hz = 3.0;
-        } else if (zone < 12) {
-          hx = (rng() - 0.5) * 5.8; hy = 28.0 + rng() * 46.0; hz = 3.25;
-        } else if (zone < 15) {
-          hx = -54.0 + (rng() - 0.5) * 22.0; hy = (rng() - 0.5) * 24.0; hz = sampleTerrainHeight(hx, hy);
-        } else if (zone < 17) {
-          hx = 58.5 + rng() * 7.0; hy = -7.0 + rng() * 23.0; hz = 12.0;
-        } else {
-          hx = (rng() - 0.5) * 22.0; hy = -62.0 + rng() * 15.0; hz = 0.03;
-        }
-      }
+      let hx = (rng() - 0.5) * 40.0;
+      let hy = (rng() - 0.5) * 40.0;
+      let hz = 4.0;
       this.eHomeX[i] = hx; this.eHomeY[i] = hy; this.eHomeZ[i] = hz;
       this.eX[i] = hx; this.eY[i] = hy; this.eZ[i] = hz;
       this.ePrevX[i] = hx; this.ePrevY[i] = hy; this.ePrevZ[i] = hz;
@@ -496,7 +426,7 @@ export class EntityWorld {
 
   fireEnemyShot(eIdx, player) {
     const wpn = this.eWeapon[eIdx];
-    if (wpn === 11) return; // Energy Sword uses melee slash
+    if (wpn === 11) return;
 
     for (let p = 0; p < MAX_ENEMY_PROJ; p++) {
       if (this.epActive[p]) continue;
@@ -511,7 +441,6 @@ export class EntityWorld {
       const dist = Math.hypot(dx, dy, dz) || 1.0;
       dx /= dist; dy /= dist; dz /= dist;
 
-      // Fair Heroic dispersion (never unfair pinpoint Legendary auto-aim!)
       const spread = (wpn === 9 ? 0.022 : (wpn === 12 ? 0.045 : 0.065)) / Math.sqrt(this.difficultyMult);
       dx += (this.rng() - 0.5) * spread;
       dy += (this.rng() - 0.5) * spread;
@@ -523,7 +452,7 @@ export class EntityWorld {
       let dmg = 10.5 * this.difficultyMult;
       if (wpn === 9) { spd = 62.0; dmg = (this.eRank[eIdx] === 1 ? 26.0 : 14.0) * this.difficultyMult; }
       else if (wpn === 10) { spd = 22.0; dmg = 8.5 * this.difficultyMult; }
-      else if (wpn === 12) { spd = 31.0; dmg = 42.0 * this.difficultyMult; dz += 0.06; } // Fuel rod slight arc
+      else if (wpn === 12) { spd = 31.0; dmg = 42.0 * this.difficultyMult; dz += 0.06; }
       else if (wpn === 8)  { spd = 33.0; dmg = 11.5 * this.difficultyMult; }
 
       this.epActive[p] = 1;
@@ -559,11 +488,9 @@ export class EntityWorld {
     }
   }
 
-  // Autonomous Section 3 AI + Navigation Step (zero allocations!)
   stepGameplayAI(dt, player, weaponSys, collision, input) {
     const ec = this.enemyCount;
     const px = player.x, py = player.y, pz = player.z;
-    const playerOnPlatform = (Math.hypot(px, py) < 20.5 && pz >= 2.5);
 
     for (let i = 0; i < ec; i++) {
       if (!this.eAlive[i]) continue;
@@ -577,8 +504,8 @@ export class EntityWorld {
       const type = this.eType[i];
       const wpn = this.eWeapon[i];
       const ex = this.eX[i], ey = this.eY[i], ez = this.eZ[i];
+      const isSniperJackal = (type === 1 && this.eRank[i] === 1);
 
-      // Elite shield recharge after 4.5s without taking damage
       if (this.eMaxShield[i] > 0) {
         if (this.eShieldDelay[i] > 0) {
           this.eShieldDelay[i] -= dt;
@@ -591,7 +518,6 @@ export class EntityWorld {
       this.eFireTimer[i] -= dt;
       this.eGrenTimer[i] -= dt;
 
-      // Elites scan nearby player grenades to dodge! (Doc Section 3)
       if (type === 2 && this.eState[i] !== AI_DODGE && weaponSys) {
         for (let g = 0; g < weaponSys.grActive.length; g++) {
           if (weaponSys.grActive[g] && Math.hypot(weaponSys.grX[g] - ex, weaponSys.grY[g] - ey) < 5.8) {
@@ -603,29 +529,19 @@ export class EntityWorld {
         }
       }
 
-      // Compute navigation waypoint toward player (respecting North Bridge edges, Platform ramps & East Ridge switchback!)
+      // Simple Lockout Arena Magnet Pathing
       let goalX = px, goalY = py;
-      const onNorthBridge = (ey > 24.5 && Math.abs(ex) < 4.5 && ez > 2.2);
-      const onEastRidge = (ex > 54.0 && ez > 8.5);
-      const isSniperJackal = (type === 1 && this.eRank[i] === 1);
-
-      if (onNorthBridge && py < 22.0) {
-        // March south down bridge centerline first so never stepping off into the 25m ravine!
-        goalX = clampVal(px * 0.2, -2.4, 2.4);
-        goalY = 20.0;
-      } else if (onEastRidge && !isSniperJackal && px < 48.0) {
-        // Descend East Sniper Ridge south switchback ramp
-        if (ey > -10.0) { goalX = 63.0; goalY = -12.0; }
-        else if (ex > 57.5) { goalX = 55.0; goalY = -20.5; }
-        else { goalX = 49.0; goalY = -9.5; }
-      } else if (playerOnPlatform && ez < 2.2 && Math.hypot(ex, ey) > 19.5) {
-        // Route to closest of the 3 ground cardinal ramps (East +26,0 | West -26,0 | South 0,-26)
-        const dE = Math.hypot(ex - 26.5, ey);
-        const dW = Math.hypot(ex + 26.5, ey);
-        const dS = Math.hypot(ex, ey + 26.5);
-        if (dS <= dE && dS <= dW) { goalX = 0.0; goalY = -26.0; }
-        else if (dE <= dW)        { goalX = 26.0; goalY = 0.0; }
-        else                      { goalX = -26.0; goalY = 0.0; }
+      if (Math.abs(pz - ez) > 2.5) {
+        let bestDist = 999;
+        const ramps = [
+          { cx: 12.5, cy: 0 }, { cx: -12.5, cy: 0 }, { cx: 0, cy: 12.5 },
+          { cx: -12.5, cy: -24 }, { cx: 12.5, cy: -24 }, { cx: -12.5, cy: 24 }, { cx: 12.5, cy: 24 },
+          { cx: -24, cy: 7 }, { cx: -24, cy: -7 }, { cx: 24, cy: 7 }, { cx: 24, cy: -7 }
+        ];
+        for (const s of ramps) {
+          const d = Math.hypot(s.cx - ex, s.cy - ey);
+          if (d < bestDist) { bestDist = d; goalX = s.cx; goalY = s.cy; }
+        }
       }
 
       const toPlX = px - ex, toPlY = py - ey;
@@ -642,26 +558,22 @@ export class EntityWorld {
       const spd = this.eSpeed[i];
 
       if (this.eState[i] === AI_PANIC) {
-        // Grunts fleeing in panic waving wildly when Elite leader dies!
         const zig = Math.sin(this.eStateTimer[i] * 9.0 + i) * 0.65;
         moveVX = (-dirPlX + perpX * zig) * 4.5;
         moveVY = (-dirPlY + perpY * zig) * 4.5;
         targetYaw = Math.atan2(moveVY, moveVX);
         if (this.eStateTimer[i] <= 0) this.eState[i] = AI_ADVANCE;
       } else if (this.eState[i] === AI_DODGE) {
-        // Elite lateral grenade dodge leap!
         moveVX = perpX * 7.4 - dirPlX * 1.5;
         moveVY = perpY * 7.4 - dirPlY * 1.5;
         if (this.eStateTimer[i] <= 0) this.eState[i] = AI_COMBAT;
       } else if (this.eState[i] === AI_RETREAT) {
-        // Elite falling back to recharge broken shields
         moveVX = (-dirPlX * 0.8 + perpX * 0.6) * spd;
         moveVY = (-dirPlY * 0.8 + perpY * 0.6) * spd;
         if (this.eStateTimer[i] <= 0 || this.eShield[i] >= this.eMaxShield[i] * 0.8) {
           this.eState[i] = AI_COMBAT;
         }
       } else if (type === 0) {
-        // GRUNT: rush in packs to 11m, strafe slightly, fire bursts & occasionally throw plasma grenades
         if (distPlayer > 12.0 || distGoal < distPlayer * 0.7) {
           moveVX = (gX * 0.88 + perpX * 0.25) * spd;
           moveVY = (gY * 0.88 + perpY * 0.25) * spd;
@@ -678,7 +590,6 @@ export class EntityWorld {
           this.eGrenTimer[i] = 12.0 + this.rng() * 10.0;
         }
       } else if (type === 1) {
-        // JACKAL: hold range (18-28m, or 28-52m Sniper), guard behind cyan shield & peek to shoot!
         const prefMin = isSniperJackal ? 24.0 : 15.0;
         const prefMax = isSniperJackal ? 48.0 : 27.0;
         if (this.eStateTimer[i] <= 0) {
@@ -686,19 +597,15 @@ export class EntityWorld {
           this.eStateTimer[i] = (this.eState[i] === AI_PEEK) ? 1.5 : 1.3;
           this.eStrafeDir[i] = -this.eStrafeDir[i];
         }
-        if (isSniperJackal && onEastRidge) {
-          moveVX = perpX * 1.2; moveVY = perpY * 1.2;
-        } else if (distPlayer > prefMax) {
+        if (distPlayer > prefMax) {
           moveVX = gX * spd; moveVY = gY * spd;
         } else if (distPlayer < prefMin) {
           moveVX = -dirPlX * spd * 0.75; moveVY = -dirPlY * spd * 0.75;
         } else if (this.eState[i] === AI_PEEK) {
           moveVX = perpX * spd * 0.65; moveVY = perpY * spd * 0.65;
         }
-        // Angle slightly right when guarding so left-arm curved shield faces player!
         if (this.eState[i] !== AI_PEEK) targetYaw -= 0.28;
       } else if (type === 2) {
-        // ELITE: flank & strafe, or charge aggressively if wielding Phase Blade (Energy Sword)!
         if (wpn === 11) {
           moveVX = (gX * 0.92 + perpX * 0.32) * spd;
           moveVY = (gY * 0.92 + perpY * 0.32) * spd;
@@ -721,7 +628,6 @@ export class EntityWorld {
           }
         }
       } else {
-        // HUNTER: stay bonded in pairs, shield-bash at < 4.2m (briefly exposing dorsal orange back!), fuel-rod at range!
         const partner = this.ePartner[i];
         let bondX = 0, bondY = 0;
         if (partner >= 0 && this.eAlive[partner]) {
@@ -731,7 +637,6 @@ export class EntityWorld {
         }
 
         if (this.eState[i] === AI_BASH) {
-          // Lunge forward for first 0.35s, then 1.0s recovery pause with turned torso exposing orange back!
           if (this.eStateTimer[i] > 0.95) {
             moveVX = Math.cos(this.eYaw[i]) * 7.8;
             moveVY = Math.sin(this.eYaw[i]) * 7.8;
@@ -743,7 +648,7 @@ export class EntityWorld {
               this.eFireTimer[i] = 1.4;
             }
           } else {
-            targetYaw = this.eYaw[i]; // Hold over-committed lunge yaw so agile player can shoot the orange back!
+            targetYaw = this.eYaw[i];
           }
           if (this.eStateTimer[i] <= 0) this.eState[i] = AI_ADVANCE;
         } else if (distPlayer < 4.3 && Math.abs(pz - ez) < 2.2) {
@@ -757,7 +662,6 @@ export class EntityWorld {
         }
       }
 
-      // Enemy-to-enemy soft separation so squads fan out naturally
       for (let j = 0; j < ec; j++) {
         if (j === i || !this.eAlive[j]) continue;
         const sdx = ex - this.eX[j], sdy = ey - this.eY[j];
@@ -771,14 +675,8 @@ export class EntityWorld {
         }
       }
 
-      // Integrate horizontal position & keep safely out of North Ravine drop-off
-      let nx = ex + moveVX * dt;
-      let ny = ey + moveVY * dt;
-      if (onNorthBridge && ny > 24.8 && ny < 85.0) {
-        nx = clampVal(nx, -3.35, 3.35);
-      }
-      nx = clampVal(nx, -86.0, 86.0);
-      ny = clampVal(ny, -78.0, 86.0);
+      let nx = clampVal(ex + moveVX * dt, -86.0, 86.0);
+      let ny = clampVal(ey + moveVY * dt, -78.0, 86.0);
 
       if (collision) {
         const body = this.enemyCollisionState;
@@ -787,8 +685,12 @@ export class EntityWorld {
         const bodyRadius = type === 3 ? 0.92 : (type === 2 ? 0.56 : (type === 1 ? 0.46 : 0.44));
         const bodyHeight = type === 3 ? 3.45 : (type === 2 ? 2.55 : (type === 1 ? 1.75 : 1.22));
         const floorZ = collision.resolveCapsule(body, bodyRadius, bodyHeight, type === 3 ? 0.62 : 0.52);
-        // Prevent stepping up impossible >1.6m sheer cliffs
+
         if (floorZ - ez <= 1.55 && ez - floorZ <= 2.4) {
+          if (Math.hypot(this.eX[i] - 0, this.eY[i] - 24) < 4 && this.eZ[i] < 4) {
+            this.eZ[i] += dt * 15.0;
+          }
+          if (this.eZ[i] < -15.0) this.damageEnemy(i, 999, false, 0);
           this.eX[i] = body.x;
           this.eY[i] = body.y;
           this.eZ[i] += (floorZ - this.eZ[i]) * Math.min(1.0, dt * 14.0);
@@ -797,7 +699,6 @@ export class EntityWorld {
         this.eX[i] = nx; this.eY[i] = ny;
       }
 
-      // Smooth angular turn toward targetYaw
       if (this.eState[i] !== AI_BASH) {
         let diff = targetYaw - this.eYaw[i];
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -806,7 +707,6 @@ export class EntityWorld {
         this.eYaw[i] += clampVal(diff, -turnRate, turnRate);
       }
 
-      // Ranged Weapon Firing Check
       if (
         this.eState[i] !== AI_PANIC &&
         this.eState[i] !== AI_BASH &&
@@ -822,7 +722,6 @@ export class EntityWorld {
       }
     }
 
-    // Update Enemy Projectiles & Thrown Plasma Grenades
     this.stepEnemyOrdnance(dt, player, collision, input);
   }
 
@@ -835,7 +734,6 @@ export class EntityWorld {
       if (this.epLife[i] <= 0) { this.epActive[i] = 0; continue; }
 
       const kind = this.epKind[i];
-      // Modest Needler shard homing (dodgeable by side-strafing behind cover!)
       if (kind === 10) {
         const dx = px - this.epX[i], dy = py - this.epY[i], dz = pz - this.epZ[i];
         const d = Math.hypot(dx, dy, dz) || 1.0;
@@ -843,7 +741,7 @@ export class EntityWorld {
         this.epVY[i] += (dy / d) * 18.0 * dt;
         this.epVZ[i] += (dz / d) * 12.0 * dt;
       } else if (kind === 12) {
-        this.epVZ[i] -= 4.5 * dt; // Fuel rod gravity arc
+        this.epVZ[i] -= 4.5 * dt;
       }
 
       const vx = this.epVX[i], vy = this.epVY[i], vz = this.epVZ[i];
@@ -851,7 +749,6 @@ export class EntityWorld {
       const ny = this.epY[i] + vy * dt;
       const nz = this.epZ[i] + vz * dt;
 
-      // Hit-test player capsule
       if (Math.hypot(nx - px, ny - py) < 0.52 && nz >= player.z && nz <= player.z + 1.88) {
         player.takeDamage(this.epDmg[i], this.epOwnerX[i], this.epOwnerY[i], input);
         this.spawnImpactSpark(nx, ny, nz, true, kind);
@@ -859,7 +756,6 @@ export class EntityWorld {
         continue;
       }
 
-      // Hit-test world geometry
       if (collision) {
         const spd = Math.hypot(vx, vy, vz) || 1.0;
         collision.raycast(this.epX[i], this.epY[i], this.epZ[i], vx / spd, vy / spd, vz / spd, spd * dt + 0.1, null, this.rayScratch);
@@ -881,7 +777,6 @@ export class EntityWorld {
       this.epX[i] = nx; this.epY[i] = ny; this.epZ[i] = nz;
     }
 
-    // Enemy thrown plasma grenades
     for (let g = 0; g < MAX_ENEMY_GREN; g++) {
       if (!this.egActive[g]) continue;
       this.egFuse[g] -= dt;
@@ -909,14 +804,12 @@ export class EntityWorld {
     }
   }
 
-  // Zero-allocation per-frame update & contiguous GPU instance buffer packing
   update(dt, timeSec, player = null, weaponSys = null, weaponDefs = null, collision = null, input = null) {
     const ec = this.enemyCount;
 
     if (player && !this.stressActive) {
       this.stepGameplayAI(dt, player, weaponSys, collision, input);
     } else {
-      // Orbit patrol for ?bench=1 stress mode or title-screen background
       for (let i = 0; i < ec; i++) {
         if (!this.eAlive[i]) continue;
         this.ePrevX[i] = this.eX[i];
@@ -933,26 +826,6 @@ export class EntityWorld {
       }
     }
 
-    // Update Vehicles
-    for (let i = 0; i < 5; i++) {
-      this.vPrevX[i] = this.vX[i];
-      this.vPrevY[i] = this.vY[i];
-      this.vPrevZ[i] = this.vZ[i];
-      this.vPrevYaw[i] = this.vYaw[i];
-      if (this.stressActive && i === 4) {
-        const a = timeSec * 0.65;
-        this.vX[i] = 36.0 + Math.cos(a) * 8.5;
-        this.vY[i] = -6.0 + Math.sin(a) * 11.0;
-        this.vZ[i] = sampleTerrainHeight(this.vX[i], this.vY[i]) + 0.15 * Math.sin(timeSec * 3.2);
-        this.vYaw[i] = a + Math.PI * 0.5;
-      } else if (this.vKind[i] === 1) {
-        const sp = VEHICLE_SPAWNS[i];
-        const baseZ = (sp.x < -54 && Math.abs(sp.y) < 8) ? 0.36 : sampleTerrainHeight(sp.x, sp.y);
-        this.vZ[i] = baseZ + 0.04 * Math.sin(timeSec * 2.4 + i);
-      }
-    }
-
-    // Update Harbinger / Phantom Dropship hovering 15m above North Bridge
     if (this.dropshipActive) {
       if (!this.stressActive) {
         this.dropshipTimer -= dt;
@@ -966,9 +839,6 @@ export class EntityWorld {
       this.dropYaw = -Math.PI * 0.5 + Math.sin(timeSec * 0.4) * 0.08;
     }
 
-    // =========================================================================
-    // PACK CONTIGUOUS GPU INSTANCE BUFFER (22 Batches, Zero Allocations!)
-    // =========================================================================
     const out = this.instanceData;
     let cursor = 0;
     const writeInst = (x, y, z, yaw, px, py, pz, pyaw, r, g, b, scale, er, eg, eb, anim) => {
@@ -981,27 +851,26 @@ export class EntityWorld {
       cursor++;
     };
 
-    // Batches 0..3: Grunt, Jackal, Elite, Hunter (Reference-matched palettes!)
     for (let arch = 0; arch < 4; arch++) {
       this.batchStart[arch] = cursor;
       for (let i = 0; i < ec; i++) {
         if (!this.eAlive[i] || this.eType[i] !== arch) continue;
-        let r = 0.85, g = 0.42, b = 0.10; // Grunt.png burnt-orange metallic armor
+        let r = 0.85, g = 0.42, b = 0.10;
         let er = 0.15, eg = 0.95, eb = 0.55;
         if (arch === 1) {
-          r = 0.10; g = 0.28; b = 0.36;   // Jackal.png dark teal-blue harness (g=0.28 > 0.24 selects warm avian skin!)
+          r = 0.10; g = 0.28; b = 0.36;
           er = this.eRank[i] === 1 ? 0.95 : 0.15;
           eg = this.eRank[i] === 1 ? 0.25 : 0.95;
           eb = 1.0;
         } else if (arch === 2) {
           const rk = this.eRank[i];
-          if (rk === 0)      { r = 0.13; g = 0.31; b = 0.76; } // Elite.png Minor Royal Blue
-          else if (rk === 1) { r = 0.76; g = 0.12; b = 0.14; } // Major Crimson Red
-          else               { r = 0.86; g = 0.89; b = 0.94; } // Ultra Pearl White
+          if (rk === 0)      { r = 0.13; g = 0.31; b = 0.76; }
+          else if (rk === 1) { r = 0.76; g = 0.12; b = 0.14; }
+          else               { r = 0.86; g = 0.89; b = 0.94; }
           er = 0.35; eg = 0.92; eb = 1.0;
         } else if (arch === 3) {
-          r = 0.10; g = 0.20; b = 0.46;   // Hunter.png dark navy-blue armor (g=0.20 < 0.24 selects ribbed orange worm-flesh!)
-          er = 0.28; eg = 1.00; eb = 0.16;// Bright lime-green glowing 4-claw Fuel Rod Cannon & eyes!
+          r = 0.10; g = 0.20; b = 0.46;
+          er = 0.28; eg = 1.00; eb = 0.16;
         }
         if (this.eHitFlash[i] > 0) { er += 2.2; eg += 1.6; eb += 1.6; }
         writeInst(
@@ -1013,31 +882,12 @@ export class EntityWorld {
       this.batchCount[arch] = cursor - this.batchStart[arch];
     }
 
-    // Batch 4: Ghost (Viper Skiff) — Ghost.png iridescent purple dome & crescent wings
     this.batchStart[4] = cursor;
-    for (let i = 0; i < 5; i++) {
-      if (this.vKind[i] !== 1) continue;
-      writeInst(
-        this.vX[i], this.vY[i], this.vZ[i], this.vYaw[i],
-        this.vPrevX[i], this.vPrevY[i], this.vPrevZ[i], this.vPrevYaw[i],
-        0.33, 0.16, 0.56, 1.0, 0.12, 0.88, 1.0, 0.0
-      );
-    }
-    this.batchCount[4] = cursor - this.batchStart[4];
+    this.batchCount[4] = 0;
 
-    // Batch 5: Gungoose (Badger ATV) — Gungoose.png military olive-drab + round knobby wheels
     this.batchStart[5] = cursor;
-    for (let i = 0; i < 5; i++) {
-      if (this.vKind[i] !== 0) continue;
-      writeInst(
-        this.vX[i], this.vY[i], this.vZ[i], this.vYaw[i],
-        this.vPrevX[i], this.vPrevY[i], this.vPrevZ[i], this.vPrevYaw[i],
-        0.29, 0.36, 0.20, 1.0, 0.9, 0.65, 0.2, 0.0
-      );
-    }
-    this.batchCount[5] = cursor - this.batchStart[5];
+    this.batchCount[5] = 0;
 
-    // Batch 6: Phantom (Harbinger Dropship)
     this.batchStart[6] = cursor;
     if (this.dropshipActive) {
       writeInst(
@@ -1048,8 +898,6 @@ export class EntityWorld {
     }
     this.batchCount[6] = cursor - this.batchStart[6];
 
-    // Batches 7..19: All 13 Detailed Individual Weapon Meshes (wpn_0 .. wpn_12)!
-    // Renders: (a) Player 3D First-Person Viewmodel, (b) Ground Weapon Pickups, (c) Enemy-Held Weapons!
     for (let wId = 0; wId < 13; wId++) {
       const batchIdx = 7 + wId;
       this.batchStart[batchIdx] = cursor;
@@ -1057,7 +905,6 @@ export class EntityWorld {
       if (weaponDefs) {
         const def = weaponDefs[wId];
 
-        // A) Player First-Person 3D Viewmodel
         if (player && weaponSys && weaponSys.slots[weaponSys.activeSlot].id === wId) {
           const hideScope = (def.zoom >= 3.5 && weaponSys.zoomBlend > 0.75);
           if (!hideScope) {
@@ -1097,7 +944,6 @@ export class EntityWorld {
           }
         }
 
-        // B) Ground Weapon Pickups
         if (weaponSys) {
           for (let p = 0; p < weaponSys.pActive.length; p++) {
             if (!weaponSys.pActive[p] || weaponSys.pWpnId[p] !== wId) continue;
@@ -1112,7 +958,6 @@ export class EntityWorld {
           }
         }
 
-        // C) Visible Weapons Held in Enemies' Right Hands (Grunts, Jackals, Elites)!
         if (wId >= 7 && wId <= 11) {
           for (let i = 0; i < ec; i++) {
             if (!this.eAlive[i] || this.eType[i] === 3 || this.eWeapon[i] !== wId) continue;
@@ -1135,13 +980,11 @@ export class EntityWorld {
       this.batchCount[batchIdx] = cursor - this.batchStart[batchIdx];
     }
 
-    // Batch 20: Flying Ordnance (Player & Enemy Projectiles + Thrown Frag/Plasma Grenades)
     this.batchStart[20] = cursor;
     if (weaponSys && weaponDefs) {
       for (let i = 0; i < weaponSys.prActive.length; i++) {
         if (!weaponSys.prActive[i]) continue;
         const weaponId = weaponSys.prWpnId[i];
-        const def = weaponDefs[weaponId];
         const color = getProjectileColor(weaponId);
         const vx = weaponSys.prVX[i], vy = weaponSys.prVY[i], vz = weaponSys.prVZ[i];
         const pyaw = Math.atan2(vy, vx);
@@ -1189,7 +1032,6 @@ export class EntityWorld {
     }
     this.batchCount[20] = cursor - this.batchStart[20];
 
-    // Batch 21: Jackal Curved Translucent Cyan Dish Shields
     this.batchStart[21] = cursor;
     for (let i = 0; i < ec; i++) {
       if (!this.eAlive[i] || this.eType[i] !== 1) continue;
@@ -1202,7 +1044,6 @@ export class EntityWorld {
     this.batchCount[21] = cursor - this.batchStart[21];
     this.totalInstances = cursor;
 
-    // Update & Pack Particles
     const pOut = this.particleData;
     let pActive = 0;
     const stepDt = Math.min(dt, 0.05);
@@ -1234,22 +1075,11 @@ export class EntityWorld {
         pOut[po + 5] = this.pColorG[i];
         pOut[po + 6] = this.pColorB[i];
         pOut[po + 7] = -Math.max(0.05, fade);
-      } else if (kind === 0 || kind === 4) {
-        pOut[po + 4] = 3.8;
-        pOut[po + 5] = 1.35 * (1.0 - normAge * 0.45);
-        pOut[po + 6] = 0.25;
-        pOut[po + 7] = -Math.max(0.02, fade);
-      } else if (kind === 1) {
-        pOut[po + 4] = 0.72;
-        pOut[po + 5] = 0.44;
-        pOut[po + 6] = 0.32;
-        pOut[po + 7] = fade * 0.11;
       } else {
-        const isMagenta = (i & 1) === 1;
-        pOut[po + 4] = isMagenta ? 3.2 : 0.4;
-        pOut[po + 5] = isMagenta ? 0.5 : 3.0;
-        pOut[po + 6] = 3.8;
-        pOut[po + 7] = -Math.max(0.05, fade);
+        pOut[po + 4] = 0.95;
+        pOut[po + 5] = 0.98;
+        pOut[po + 6] = 1.00;
+        pOut[po + 7] = fade * 0.45;
       }
       pActive++;
     }

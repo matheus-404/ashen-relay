@@ -127,14 +127,14 @@ fn fs_world_main(in : WorldVSOut) -> GBufferOut {
     let zBand = wp.z * 0.65 + nMacro * 1.35 + valueNoise2(wp.xy * 0.08) * 0.9;
     let band1 = filteredStripe(zBand, fwWorld.z * 0.65 + 0.02, 0.45);
     let band2 = filteredStripe(zBand * 0.43 + 0.2, fwWorld.z * 0.3 + 0.02, 0.38);
-    let ochre  = vec3<f32>(0.42, 0.46, 0.51);
-    let rust   = vec3<f32>(0.24, 0.28, 0.34);
-    let salmon = vec3<f32>(0.54, 0.57, 0.61);
+    let ochre  = vec3<f32>(0.32, 0.40, 0.48);
+    let rust   = vec3<f32>(0.18, 0.24, 0.32);
+    let salmon = vec3<f32>(0.68, 0.76, 0.84);
     albedo = mix(mix(rust, ochre, band1), salmon, band2 * 0.50) * (0.86 + 0.24 * nDetail);
     roughness = 0.84;
   } else if (mid == 2) {
     // MAT.BASALT: Dark volcanic black basalt rocks (0.3-1.0m & East Ridge sniper boulders)
-    albedo = vec3<f32>(0.085, 0.088, 0.098) * (0.82 + 0.35 * nDetail);
+    albedo = vec3<f32>(0.22, 0.78, 0.94) * (0.88 + 0.20 * nDetail); roughness = 0.14; metallic = 0.82;
     roughness = 0.66;
     metallic = 0.08;
   } else if (mid == 3) {
